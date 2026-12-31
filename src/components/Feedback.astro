@@ -1,0 +1,49 @@
+---
+// course page पर चुने हुए students, 2 x 2 में। names का क्रम ही दिखने का क्रम है
+import { feedback, stories } from '../data/site';
+
+const { names, title, lead } = Astro.props;
+const all: any[] = [...stories, ...feedback];
+const list = names.map((name: string) => all.find((c) => c.name === name));
+---
+
+<section class="wrap block" id="feedback">
+  <div class="sec">
+    <h2>{title}</h2>
+    <p class="lead">{lead}</p>
+  </div>
+  <div class="people">
+    {list.map((f) => (
+      <figure>
+        <figcaption>
+          <img class="avatar" src={f.photo ? `/stories/${f.photo}.webp` : `/feedback/${f.id}.jpg`} alt="" width="36" height="36" loading="lazy" />
+          <span>
+            {f.id ? <a href={`https://www.linkedin.com/in/${f.id}/`} target="_blank" rel="noopener">{f.name}</a> : <b>{f.name}</b>}
+            <small>{f.role}</small>
+          </span>
+        </figcaption>
+        {f.thumb && (
+          <a class="thumb" href={f.video || undefined} target="_blank" rel="noopener">
+            <img src={`/stories/${f.thumb}.webp`} alt={f.alt} width="640" height="360" loading="lazy" />
+            {f.video && <span class="play" aria-hidden="true" />}
+          </a>
+        )}
+        {f.from && <p class="result">{f.headline}</p>}
+        {f.from && <p>{f.text}</p>}
+        {f.quote && <blockquote>{f.quote}</blockquote>}
+      </figure>
+    ))}
+  </div>
+</section>
+
+<style>
+  .people { display:grid; gap:32px; padding:24px 0 32px; }
+  .thumb { position:relative; display:block; margin-top:14px; }
+  .thumb img { display:block; width:100%; height:auto; aspect-ratio:16/9; border-radius:var(--round); object-fit:cover; filter:grayscale(1); }
+  .play { position:absolute; inset:0; margin:auto; width:48px; height:48px; border-radius:50%; background:var(--btn); }
+  .play::after { content:""; position:absolute; top:15px; left:19px; border-block:9px solid transparent; border-left:14px solid var(--bg); }
+  .result { margin-top:14px; color:var(--text); font:var(--t-title); letter-spacing:var(--tight); }
+  .result + p { margin-top:4px; }
+  blockquote { margin-top:14px; color:var(--quote); font:var(--t-quote); text-wrap:pretty; }
+  @media (min-width:640px) { .people { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:36px 40px; } }
+</style>

@@ -1,0 +1,154 @@
+---
+// अभी live नहीं है: नाम के आगे _ होने से Astro इसका route नहीं बनाता। चालू करना हो तो data/site.ts में backend वाली लाइन देखें
+// Backend course page। जानकारी ashishshukla.dev/portfolio/courses/backend से
+import CourseTimeline from '../components/CourseTimeline.astro';
+import Faq from '../components/Faq.astro';
+import Feedback from '../components/Feedback.astro';
+import HowItWorks from '../components/HowItWorks.astro';
+import Layout from '../components/Layout.astro';
+import Button from '../components/Button.astro';
+import Pricing from '../components/Pricing.astro';
+import TrackArt from '../components/TrackArt.astro';
+import { applyUrl, details } from '../data/site';
+
+const phases = [
+  { name: 'Foundations', text: 'What Node.js is doing under the hood and how a request travels through Express, so everything you build on top makes sense.', topics: [['Node.js', 'What the runtime is really doing'], ['Express', 'Routing and request flow'], ['Middleware', 'What it does, and the order it runs in'], ['REST APIs', 'Ones other people can use without asking you']] },
+  { name: 'Data', text: 'Model what your product has to remember, pick the right database for the job, and write queries that hold up.', topics: [['MongoDB', 'How to shape a collection'], ['Mongoose', 'Schemas, relations and population'], ['ORMs', 'How to work with one, and when it earns its place'], ['Queries', 'Ones that stay fast as the data grows']] },
+  { name: 'Access and money', text: 'The parts you cannot afford to get wrong: who gets in, who can do what, and how money moves safely.', topics: [['Auth', 'Authentication and authorisation, kept apart'], ['Staying signed in', 'JWTs, sessions and refresh flows'], ['Permissions', 'Role based access control'], ['Payments', 'Payment gateways, start to finish'], ['Webhooks', 'Ones you can actually trust'], ['Security', 'The attacks you will meet in practice']] },
+  { name: 'Scale and shipping', text: 'What separates a demo from a real service: slow work, heavy traffic, failures, and shipping with confidence.', topics: [['Workers', 'Background jobs for slow work'], ['Queues', 'Retries, and jobs that fail safely'], ['Caching', 'Redis and distributed caching'], ['Rate limits', 'Keeping abuse under control'], ['System design', 'Backend design, and the trade-offs behind it'], ['CI/CD', 'Pipelines that test and ship your code'], ['Deployment', 'Going live, and what to watch after']] },
+];
+// 12 हफ़्ते के तीन फ़ेज़। पढ़ाई के अंदर का हफ़्तेवार बँटवारा जानबूझकर नहीं है: curriculum onboarding call के बाद हर student का अलग बनता है
+const stages = [
+  { id: 'onboarding', name: 'Onboarding', weeks: [1, 1], text: 'You meet your mentor on a call. We find your strengths and gaps, then set your timetable and your curriculum.' },
+  { id: 'learning', name: 'Learning and building', weeks: [2, 9], text: 'You follow the curriculum we made for you on the onboarding call, 10 to 12 hours a week. You build, your mentor reviews your code, and you improve it.' },
+  { id: 'interview', name: 'Mock rounds and applying', weeks: [10, 12], text: 'Mock interviews with written feedback, machine coding rounds and your resume. Then you start applying.' },
+];
+// जो बातें ऊपर के bento में नहीं हैं
+const extras = [
+  { name: 'A plan in 7 to 10 days', text: 'That is how long onboarding takes. You leave it with a timetable that fits your weekdays and weekends, and a curriculum built on your gaps.' },
+  { name: 'A private group with your mentor', text: 'Not a support desk, not a bot. When a question comes up, you ask your mentor directly and get unstuck instead of losing days on it.' },
+  { name: 'Machine coding practice', text: 'Timed machine coding rounds and the problem solving they need, the stage where most candidates are cut.' },
+  { name: 'Resume and job portals', text: 'We help you rewrite your resume around outcomes and set up the portals that actually reply.' },
+  { name: 'Two full mock interviews', text: 'Each one is followed by written feedback. Your first real interview should not be your first interview.' },
+];
+---
+
+<Layout title="Backend Mentorship | CodeKaro" description="1-on-1 backend mentorship: Node.js, Express, databases, system design and deployment, with interview prep and placement assistance." footer={false}>
+  <section class="frame intro">
+    <div class="words">
+      <h1>Backend Mentorship</h1>
+      <p>Design APIs and services that hold up in production. You build with Node.js and Express, choose the right database, and practise system design until you can talk through trade-offs with confidence.</p>
+      <div class="actions">
+        <Button href={applyUrl('backend_page', 'hero', 'backend')}>Apply for mentorship <span aria-hidden="true">→</span></Button>
+        <a class="btn line" href="#curriculum">See all four parts <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <div class="art"><TrackArt id="backend" /></div>
+  </section>
+
+  <section class="wrap block"><div class="fit">
+    <div>
+      <h2>Who this is for</h2>
+      <ul>{details.backend.who.map((w) => <li>{w}</li>)}</ul>
+    </div>
+    <div>
+      <h2>Outcome</h2>
+      <p>You will be able to make a job switch in the next 3 to 4 months.</p>
+      <p class="maybe">Tentative, as it depends on your current skill set and the time you can give.</p>
+    </div>
+    {/* नाम और मान के बीच बिंदुओं की लाइन */}
+    <dl class="facts">
+      <div><dt>Time you give</dt><dd>10 to 12 hours a week</dd></div>
+      <div><dt>Length</dt><dd>3 to 4 months</dd></div>
+    </dl>
+  </div></section>
+
+  <CourseTimeline stages={stages} />
+
+  <section class="wrap block" id="curriculum">
+    <div class="sec">
+      <h2>What we cover</h2>
+      <p class="lead">Four parts, in this order. On the onboarding call we draw your own plan from it, around what you already know.</p>
+    </div>
+    <ol class="phases">
+      {phases.map((p, i) => (
+        <li>
+          <div class="about">
+            <p class="step">Part {i + 1}</p>
+            <h3>{p.name}</h3>
+            <p>{p.text}</p>
+          </div>
+          <ul>{p.topics.map(([name, what]) => <li><b>{name}</b><span>{what}</span></li>)}</ul>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <HowItWorks />
+
+  <section class="wrap block" id="extras">
+    <div class="sec">
+      <h2>What you get along the way</h2>
+      <p class="lead">Building is half of it. The other half ends in an offer.</p>
+    </div>
+    <dl class="extras">{extras.map((e) => <div><dt>{e.name}</dt><dd>{e.text}</dd></div>)}</dl>
+  </section>
+
+  <Feedback
+    title="Where our students went next"
+    lead="Four developers and the roles they moved to."
+    names={['Arpit Khare', 'Esha Gunjekar', 'Pruthiviraj Asula', 'Laxmi Priya']}
+  />
+  <Faq skip={['Which track']} />
+  <Pricing name="Backend Mentorship" program="backend" />
+</Layout>
+
+<style>
+  .intro { display:grid; gap:20px; padding:28px 0 32px; }
+  h1 { text-wrap:balance; }
+  .words > p { margin-top:14px; font:var(--t-lead); text-wrap:pretty; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:24px; }
+  .actions :global(.btn) { height:44px; }
+  .art { display:grid; place-items:center; height:250px; }
+  .art :global(.drawing) { width:auto; max-height:250px; }
+
+  .fit { display:grid; gap:24px; padding:22px 0 26px; }
+  .fit h2 { color:var(--faint); font:400 13px/20px var(--mono); letter-spacing:0; }
+  .fit ul { display:grid; gap:6px; margin-top:8px; padding-left:16px; color:var(--text); }
+  .fit li::marker { color:var(--faint); }
+  .fit p { margin-top:8px; color:var(--text); text-wrap:pretty; }
+  .fit .maybe { margin-top:4px; color:var(--faint); font-size:14px; }
+  .facts { display:grid; gap:8px; }
+  .facts > div { display:flex; align-items:baseline; gap:10px; }
+  .facts > div::before { content:""; order:1; flex:1; border-bottom:1px dashed var(--outline); }
+  .facts dt { color:var(--muted); }
+  .facts dd { order:2; font-weight:500; }
+
+  /* चार हिस्से, एक के नीचे एक: ऊपर नाम और बात, नीचे topics दो column में */
+  .phases { list-style:none; }
+  .phases > li { padding:24px 0 28px; }
+  .phases > li + li { border-top:1px dashed var(--line); }
+  .step { color:var(--accent-ink); font:400 13px/20px var(--mono); }
+  h3 { margin-top:2px; font:var(--t-head); }
+  .about p:last-child { max-width:600px; margin-top:6px; text-wrap:pretty; }
+  .phases ul { display:grid; gap:14px 32px; margin-top:20px; list-style:none; }
+  .phases ul li { font-size:14px; line-height:21px; }
+  .phases b { display:block; font-size:15px; font-weight:500; }
+  .phases ul span { color:var(--faint); }
+
+  .extras { padding:8px 0 16px; }
+  .extras > div { padding:14px 0; }
+  .extras dt { font-weight:500; line-height:24px; }
+  .extras dd { max-width:640px; color:var(--faint); text-wrap:pretty; }
+
+  @media (max-width:479px) { .actions :global(.btn) { width:100%; } }
+  @media (min-width:640px) { .phases ul { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  @media (min-width:768px) {
+    .intro { grid-template-columns:1fr 280px; gap:48px; align-items:center; padding-block:36px 40px; }
+    .art { height:310px; }
+    .art :global(.drawing) { max-height:310px; }
+    .fit { grid-template-columns:1fr 1fr; gap:24px 48px; }
+    .facts { grid-column:1 / -1; grid-template-columns:1fr 1fr; gap:48px; }
+    .phases ul { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  }
+</style>

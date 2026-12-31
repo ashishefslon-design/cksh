@@ -1,0 +1,20 @@
+---
+// एक student का कार्ड। LinkedIn या X की post हो तो नाम पर उसका link
+import type { Voice } from '../data/voices';
+
+const { v } = Astro.props as { v: Voice };
+const from: Record<string, string> = { linkedin: 'LinkedIn', x: 'X', trustpilot: 'Trustpilot' };
+const role = v.role || (v.source && `${from[v.source]} review`);
+---
+
+<figure class="voice">
+  <figcaption>
+    <img class="avatar" src={v.photo} alt="" width="36" height="36" loading="lazy" />
+    <span>
+      {v.url ? <a href={v.url} target="_blank" rel="noopener" aria-label={`${v.name}, read the post on ${from[v.source!]}`}>{v.name}</a> : <b>{v.name}</b>}
+      {role && <small>{role}</small>}
+    </span>
+    {v.hike && <span class="hike"><b>{v.hike}</b> hike</span>}
+  </figcaption>
+  {v.quote ? <blockquote>{v.quote}</blockquote> : <p>{v.text}</p>}
+</figure>

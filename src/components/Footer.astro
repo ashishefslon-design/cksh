@@ -1,0 +1,65 @@
+---
+// सारे pages का footer
+import { ABOUT_URL, CONTACT_URL, EMAIL, PHONE, PRIVACY_URL, REFUND_URL, TERMS_URL, WHATSAPP_URL, applyUrl, programs } from '../data/site';
+
+// home के बाहर sections के लिंक home पर जाते हैं
+const { home = '' } = Astro.props;
+
+const columns = [
+  // जिस mentorship का page अभी नहीं बना, वह home के section पर जाती है
+  { title: 'Mentorships', links: programs.map((p) => [p.name.replace(' Mentorship', ''), p.more === '#' ? applyUrl('footer', 'mentorship', p.id) : p.more]) },
+  { title: 'Explore', links: [['How it works', `${home}#how`], ['Student stories', `${home}#feedback`], ['Salary estimate', `${home}#salary`], ['FAQ', `${home}#faq`]] },
+  { title: 'Company', links: [['About us', ABOUT_URL], ['Contact us', CONTACT_URL], ['Terms & Conditions', TERMS_URL], ['Privacy Policy', PRIVACY_URL], ['Refund Policy', REFUND_URL]] },
+];
+---
+
+<footer class="wrap block site">
+  <div class="main x">
+    <div class="brand">
+      <p>1-on-1 mentorship for developers in Frontend, Backend and GenAI.</p>
+    </div>
+    <nav aria-label="Footer">
+      {columns.map((c) => (
+        <div>
+          <h2>{c.title}</h2>
+          <ul>{c.links.map(([name, url]) => <li><a href={url}>{name}</a></li>)}</ul>
+        </div>
+      ))}
+    </nav>
+  </div>
+  <div class="end x">
+    <p>&copy; {new Date().getFullYear()} Codekaro. All rights reserved.</p>
+    <div class="contact">
+      <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+      {/* click करने पर WhatsApp खुलता है */}
+      <a href={WHATSAPP_URL} target="_blank" rel="noopener">{PHONE}</a>
+    </div>
+  </div>
+  {/* सिर्फ़ outline वाला बड़ा नाम */}
+  <svg class="mark" viewBox="0 0 960 214" aria-hidden="true">
+    <defs><pattern id="hatch-mark" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7" /></pattern></defs>
+    <text x="480" y="172" text-anchor="middle" textLength="912" lengthAdjust="spacingAndGlyphs">Codekaro</text>
+  </svg>
+</footer>
+
+<style>
+  /* हर समूह एक row: बाईं तरफ़ नाम, दाईं तरफ़ लिंक एक लाइन में */
+  .main { padding:22px 0 18px; }
+  .brand p { color:var(--faint); font-size:14px; line-height:20px; text-wrap:pretty; }
+  nav { display:grid; gap:14px; margin-top:20px; }
+  h2 { color:var(--faint); font:400 13px/28px var(--mono); letter-spacing:0; }
+  ul { display:flex; flex-wrap:wrap; gap:0 20px; list-style:none; }
+  li a { display:inline-block; padding-block:4px; font-size:14px; line-height:20px; }
+  a:hover { text-decoration:underline; text-underline-offset:4px; }
+  .end { display:flex; flex-direction:column-reverse; gap:8px; padding:16px 0; font:400 13px/20px var(--mono); }
+  .end p { color:var(--faint); }
+  .contact { display:flex; flex-wrap:wrap; gap:4px 24px; }
+  .mark { display:block; width:100%; height:auto; }
+  .mark text { font:400 210px/1 "Cal Sans", var(--sans); fill:url(#hatch-mark); stroke:var(--draw); stroke-width:1; vector-effect:non-scaling-stroke; }
+  .mark path { stroke:var(--weave); }
+  @media (min-width:640px) {
+    nav { gap:4px; }
+    nav > div { display:grid; grid-template-columns:160px 1fr; }
+    .end { flex-direction:row; align-items:center; justify-content:space-between; }
+  }
+</style>

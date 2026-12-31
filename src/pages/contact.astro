@@ -1,0 +1,46 @@
+---
+// Contact us: site पर form का backend नहीं है, इसलिए सीधे email और WhatsApp के लिंक
+import LegalPage from '../components/LegalPage.astro';
+import { applyUrl, CALL_PRICE, EMAIL, PHONE, REFUND_URL, WHATSAPP_URL } from '../data/site';
+
+const ways = [
+  { name: 'Email', value: EMAIL, url: `mailto:${EMAIL}` },
+  { name: 'WhatsApp', value: PHONE, url: WHATSAPP_URL, blank: true },
+];
+---
+
+<LegalPage title="Contact us" description="Contact Codekaro by email or WhatsApp for questions about mentorship, payments or access.">
+  <p class="big">Have a question about mentorship, a payment or your access? Write to us by email or WhatsApp.</p>
+
+  <ul class="ways">
+    {ways.map((w) => (
+      <li>
+        <a href={w.url} {...(w.blank && { target: '_blank', rel: 'noopener' })}>
+          <span class="name">{w.name}</span>
+          <span class="value">{w.value}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <h2>Not sure which track to pick?</h2>
+  <p>Book a 30-minute discovery call. We look at your goals and recommend the right track. The call costs {CALL_PRICE}.</p>
+  <p><a href={applyUrl('contact_page', 'text')}>Apply for a discovery call</a></p>
+
+  <h2>Payment or access problem</h2>
+  <p>If you were charged twice, or your payment went through but you have no access, send us your transaction details. Please do not share your card number, PIN or OTP.</p>
+  <p>For refund terms, read our <a href={REFUND_URL}>Refund Policy</a>.</p>
+
+  <h2>Quick answers</h2>
+  <p>Questions about schedule, projects and career support are answered in our <a href="/#faq">FAQ</a>.</p>
+</LegalPage>
+
+<style>
+  /* नाम, बिंदुओं की लाइन, फिर पता; LegalPage की list वाली style यहाँ नहीं चाहिए */
+  ul.ways.ways { gap:4px; margin-top:24px; padding:0; list-style:none; }
+  .ways.ways a { display:flex; align-items:baseline; gap:12px; padding-block:6px; text-decoration:none; }
+  .ways a::before { content:""; order:1; flex:1; border-bottom:1px dashed var(--outline); }
+  .name { color:var(--muted); }
+  .value { order:2; font-weight:500; }
+  .ways a:hover .value { text-decoration:underline; text-underline-offset:4px; }
+</style>
