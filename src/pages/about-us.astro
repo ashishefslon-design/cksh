@@ -1,0 +1,103 @@
+---
+// About us का नया रूप: ऊपर mentor की बड़ी photo। सारी बातें पुराने about.astro और components/Mentor.astro से
+import Button from '../components/Button.astro';
+import Layout from '../components/Layout.astro';
+import MentorPhoto from '../components/MentorPhoto.astro';
+import TrackArt from '../components/TrackArt.astro';
+import { applyUrl, CALL_PRICE, EMAIL, PHONE, programs, WHATSAPP_URL } from '../data/site';
+
+const facts = [
+  ['Mentored', '15,700+ developers'],
+  ['Previously at', 'AICRA, Lido Learning'],
+  ['Who it is for', 'Students, career switchers, working engineers'],
+];
+const fit: Record<string, string> = {
+  frontend: 'Pick this if you love building interfaces.',
+  backend: 'Pick this for systems and data.',
+  genai: 'Pick this if you want to build with LLMs.',
+};
+---
+
+<Layout title="About us | CodeKaro" description="Codekaro helps developers move into their next role with a step by step roadmap, mentorship and interview focused practice.">
+  <div class="frame"><MentorPhoto campaign="about_us_page" /></div>
+
+  <section class="wrap block story">
+    <blockquote>
+      <p>After working at AICRA and Lido Learning, I realised most developers stay stuck not because they lack ability, but because they lack the right roadmap.</p>
+      <footer><b>Ashish Shukla</b> Software engineer turned full-time mentor</footer>
+    </blockquote>
+    <dl>{facts.map(([name, value]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+  </section>
+
+  <section class="wrap block">
+    <div class="sec">
+      <h2>Pick your track</h2>
+      <p class="lead">Each one is 1-on-1, with a step by step roadmap and interview focused practice.</p>
+    </div>
+    <ul class="tracks">
+      {programs.map((p) => (
+        <li>
+          <div class="art"><TrackArt id={p.id} /></div>
+          <h3>{p.name.replace(' Mentorship', '')}</h3>
+          <p>{fit[p.id]}</p>
+          <a href={p.more === '#' ? applyUrl('about_us_page', 'mentorship', p.id) : p.more} aria-label={`Apply for ${p.name}`}>Apply for mentorship <span aria-hidden="true">→</span></a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap block">
+    <div class="talk">
+      <div>
+        <h2>Not sure which one? Start with a call.</h2>
+        <p>In 30 minutes we understand your goals and recommend the right track. The call costs {CALL_PRICE}.</p>
+        <Button href={applyUrl('about_us_page', 'call')}>Book your 30-minute call <span aria-hidden="true">→</span></Button>
+      </div>
+      <dl>
+        <div><dt>Email</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd></div>
+        <div><dt>WhatsApp</dt><dd><a href={WHATSAPP_URL} target="_blank" rel="noopener">{PHONE}</a></dd></div>
+      </dl>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  blockquote { padding:36px 0 28px; }
+  blockquote p { max-width:760px; color:var(--text); font:500 clamp(24px, 3.4vw, 34px)/1.28 var(--sans); letter-spacing:var(--snug); text-wrap:pretty; }
+  blockquote footer { margin-top:20px; color:var(--faint); font:var(--t-small); }
+  blockquote b { display:block; color:var(--text); font:var(--t-strong); }
+
+  /* नाम, बिंदुओं की लाइन, फिर जानकारी: contact page जैसी */
+  dl div { display:flex; align-items:baseline; gap:12px; padding-block:8px; }
+  dl div::before { content:""; order:1; flex:1; min-width:16px; border-bottom:1px dashed var(--outline); }
+  dt { flex:none; color:var(--muted); }
+  dd { order:2; color:var(--text); font:var(--t-strong); text-align:right; }
+  dd a:hover { text-decoration:underline; text-underline-offset:4px; }
+  .story dl { padding-bottom:36px; }
+
+  .tracks { display:grid; gap:16px; padding:28px 0 36px; list-style:none; }
+  li { position:relative; display:flex; flex-direction:column; padding:20px; border:1px solid var(--line); transition:border-color .15s; }
+  li:hover { border-color:var(--outline); }
+  .art { display:grid; place-items:center; height:170px; margin-bottom:20px; }
+  .art :global(svg) { width:auto; height:100%; }
+  h3 { font:var(--t-head); }
+  li p { margin:6px 0 16px; text-wrap:pretty; }
+  li a { align-self:flex-start; margin-top:auto; font:500 14px/20px var(--sans); }
+  /* लिंक पूरे card पर फैला है */
+  li a::after { content:""; position:absolute; inset:0; }
+  li a:focus-visible { outline:0; }
+  li a:focus-visible::after { outline:2px solid var(--glow); outline-offset:2px; }
+  li a span { display:inline-block; margin-left:6px; transition:transform .2s; }
+  li:hover a span { transform:translateX(2px); }
+
+  .talk { display:grid; gap:28px; padding-block:32px 40px; }
+  h2 { font:var(--t-title); letter-spacing:var(--tight); text-wrap:balance; }
+  .talk p { margin:10px 0 22px; font:var(--t-lead); text-wrap:pretty; }
+  @media (max-width:479px) { .talk :global(.btn) { width:100%; } }
+  @media (min-width:768px) {
+    blockquote { padding:56px 0 40px; }
+    .story dl { padding-bottom:48px; }
+    .tracks { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+    .talk { grid-template-columns:1.2fr 1fr; gap:64px; align-items:end; padding-block:44px 52px; }
+  }
+</style>

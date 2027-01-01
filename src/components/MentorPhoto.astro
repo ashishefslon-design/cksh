@@ -1,0 +1,51 @@
+---
+// Hero (about-us page): पूरी screen पर mentor की असली photo, text उसके ऊपर। दोनों theme में text सफ़ेद ही रहता है, क्योंकि photo वही है
+import { CALL_PRICE, applyUrl } from '../data/site';
+
+// campaign: बटन के UTM में page का नाम
+const { campaign } = Astro.props as { campaign: string };
+---
+
+<div class="photo">
+  <img src="/assets/img/ashish-mentor.webp" alt="Ashish Shukla, mentor at Codekaro, smiling at his desk" width="1448" height="1086" />
+  <div class="frame inner">
+    <div class="words">
+      <h1>You don’t need another course. You need a mentor.</h1>
+      <p>Ashish plans around your level and hours, reviews your work 1-on-1, and gets you ready for interviews.</p>
+      <a class="btn" href={applyUrl(campaign, 'mentor_photo')}>Talk to Ashish for {CALL_PRICE} <span aria-hidden="true">→</span></a>
+      <small>A 30-minute 1-on-1 call</small>
+    </div>
+  </div>
+</div>
+
+<style>
+  .photo { position:relative; z-index:2; margin-inline:var(--edge); overflow:hidden; background:#000; color:#fefefe; }
+  .photo > img { display:block; width:100%; height:380px; object-fit:cover; object-position:30% 30%; }
+  /* मोबाइल: photo ऊपर, text उसके निचले हिस्से पर चढ़ता है */
+  .photo::after { content:""; position:absolute; inset:0 0 auto; height:381px; background:linear-gradient(transparent 45%, #000); }
+  .inner { position:relative; z-index:1; margin-top:-72px; padding-bottom:40px; }
+  h1 { text-wrap:balance; }
+  p { margin:14px 0 24px; color:rgb(254 254 254 / .82); font:var(--t-lead); text-wrap:pretty; }
+  .btn { width:100%; height:52px; border-color:#fefefe; background:#fefefe; color:#000; font-size:16px; }
+  .btn:hover { background:#e2e2e2; }
+  small { display:block; margin-top:12px; color:rgb(254 254 254 / .7); font:var(--t-small); text-align:center; }
+  @media (min-width:768px) {
+    .photo > img { position:absolute; inset:0; height:100%; object-position:0 32%; }
+    .photo::after { inset:0; height:auto; background:linear-gradient(90deg, transparent 30%, rgb(0 0 0 / .78) 62%, rgb(0 0 0 / .9)); }
+    .inner { display:flex; align-items:center; justify-content:flex-end; min-height:min(max(640px, 50vw), 100vh - 120px); margin-top:0; padding-block:48px; }
+    .words { width:min(420px, 50%); }
+    h1 { font-size:clamp(36px, 4.2vw, 52px); line-height:1.06; }
+    p { margin:20px 0 28px; }
+    .btn { width:auto; padding-inline:28px; }
+    small { text-align:left; }
+  }
+  /* बड़े monitor: photo, text और उनकी जगह सब चौड़ाई के साथ बढ़ते हैं, ताकि QHD पर भी वही तस्वीर बने जो laptop पर है */
+  @media (min-width:1280px) {
+    .inner { width:72vw; }
+    .words { width:33vw; }
+    h1 { font-size:clamp(52px, 3.4vw, 88px); }
+    p { max-width:32em; font-size:clamp(16px, .9vw, 22px); line-height:1.55; }
+    .btn { height:clamp(52px, 2.8vw, 68px); padding-inline:clamp(28px, 1.5vw, 38px); font-size:clamp(16px, .85vw, 20px); }
+    small { font-size:clamp(13px, .7vw, 16px); line-height:1.5; }
+  }
+</style>
