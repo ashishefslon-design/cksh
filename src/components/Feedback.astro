@@ -1,10 +1,12 @@
 ---
 // course page पर चुने हुए students, 2 x 2 में। names का क्रम ही दिखने का क्रम है
-import { feedback, stories } from '../data/site';
+import { feedback, stories, type Story } from '../data/site';
 
-const { names, title, lead } = Astro.props;
-const all: any[] = [...stories, ...feedback];
-const list = names.map((name: string) => all.find((c) => c.name === name));
+// stories में photo है, feedback में LinkedIn का id और quote
+type Person = Partial<Story> & { name: string; role: string; id?: string; quote?: string };
+const { names, title, lead } = Astro.props as { names: string[]; title: string; lead: string };
+const all: Person[] = [...stories, ...feedback];
+const list = names.map((name) => all.find((c) => c.name === name)!);
 ---
 
 <section class="wrap block" id="feedback">
