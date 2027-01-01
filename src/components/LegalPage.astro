@@ -9,7 +9,8 @@ const { title, description, updated } = Astro.props;
   <div class="wrap legal">
     <h1 class="x">{title}</h1>
     {updated && <p class="date x">Last updated {updated}</p>}
-    <article><slot /></article>
+    {/* .block: title (और तारीख़) के नीचे वही धारियों की पट्टी जो footer के ऊपर है */}
+    <div class="block"><article><slot /></article></div>
   </div>
 </Layout>
 
