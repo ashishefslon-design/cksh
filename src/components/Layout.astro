@@ -50,6 +50,17 @@ const home = Astro.url.pathname === '/' ? '' : '/';
         </div>
         <a class="left-end" href={`${home}#feedback`}>Alumni</a>
         <a class="login" href={LOGIN_URL}>Login</a>
+        {/* app.codekaro.sh login पर ck_logged_in cookie रखता है; वह मिले तो Login की जगह Dashboard। is:inline ताकि page दिखने से पहले ही बदल जाए */}
+        <script is:inline>
+          (() => {
+            const link = document.querySelector('.login');
+            const show = () => { link.textContent = /(^|;\s*)ck_logged_in=true(;|$)/.test(document.cookie) ? 'Dashboard' : 'Login'; };
+            show();
+            // app से login या logout करके इस tab पर लौटने पर भी सही रहे
+            addEventListener('pageshow', show);
+            document.addEventListener('visibilitychange', show);
+          })();
+        </script>
       </div>
     </header>
 
