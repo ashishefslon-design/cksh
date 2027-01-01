@@ -1,6 +1,6 @@
 ---
 // light/dark theme: Layout वाले हर page के <head> में, CSS से पहले, ताकि page खुलते समय सफ़ेद चमक न दिखे।
-// बटन से चुना theme याद रहता है; कुछ न चुना हो तो phone या laptop की setting चलती है।
+// बटन से चुना theme याद रहता है; कुछ न चुना हो तो dark।
 // apply और success pages इसे नहीं लेते, वे हमेशा light रहते हैं
 ---
 
@@ -8,25 +8,23 @@
 <script is:inline>
   (() => {
     const root = document.documentElement;
-    const system = matchMedia('(prefers-color-scheme: dark)');
     let chosen = null;
-    try { chosen = localStorage.getItem('theme'); } catch {}
+    try { chosen = localStorage.getItem('ck-theme'); } catch {}
     const show = () => {
-      const dark = chosen ? chosen === 'dark' : system.matches;
+      const dark = chosen !== 'light';
       root.dataset.theme = dark ? 'dark' : 'light';
       root.style.colorScheme = dark ? 'dark' : 'light';
       document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#000000' : '#fefefe');
-      document.querySelector('.theme')?.setAttribute('aria-pressed', String(dark));
+      document.querySelector('.topbar .theme')?.setAttribute('aria-pressed', String(dark));
     };
     show();
     document.addEventListener('DOMContentLoaded', show);
-    system.addEventListener('change', show);
     // दूसरे tab में बदला तो यहाँ भी बदले
-    addEventListener('storage', (e) => { if (e.key === 'theme') { chosen = e.newValue; show(); } });
+    addEventListener('storage', (e) => { if (e.key === 'ck-theme') { chosen = e.newValue; show(); } });
     document.addEventListener('click', (e) => {
       if (!e.target.closest?.('.theme')) return;
       chosen = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      try { localStorage.setItem('theme', chosen); } catch {}
+      try { localStorage.setItem('ck-theme', chosen); } catch {}
       show();
     });
   })();
