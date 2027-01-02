@@ -1,0 +1,48 @@
+---
+// सारे testimonials, home के "What our students say" वाले ही cards और grid में
+// testimonials.json ashishshukla.dev/reviews से आया है, जैसा था वैसा ही; photos public/images/testimonials में हैं
+import Layout from '../components/Layout.astro';
+import VoiceCard from '../components/VoiceCard.astro';
+import testimonials from '../data/testimonials.json';
+import type { Voice } from '../data/voices';
+
+type Testimonial = { name: string; quote: string; source: string; photo?: string; role?: string };
+
+// role पता न हो तो लिखते हैं कि बात कहाँ लिखी गई थी। Trustpilot के review पर लिंक नहीं, ashishshukla.dev की तरह
+const toVoice = ({ name, quote, source, photo, role }: Testimonial): Voice => {
+  const handle = source.match(/^https:\/\/x\.com\/(\w+)\//)?.[1];
+  const platform = handle ? 'X' : source.includes('trustpilot.com') ? 'Trustpilot' : 'LinkedIn';
+  return { name, quote, photo, role: role ?? (handle ? `@${handle}` : platform === 'Trustpilot' ? 'Review on Trustpilot' : 'Post on LinkedIn'), platform, url: platform === 'Trustpilot' ? undefined : source };
+};
+
+// एक row के दोनों cards बराबर ऊँचे हैं। छोटे card में खाली जगह कम रहे, इसलिए हर card का साथी अगले 8 में से वह है जिसकी लंबाई सबसे पास है; बाकी क्रम json वाला ही
+const rest = [...(testimonials as Testimonial[])];
+const cards: Voice[] = [];
+while (rest.length) {
+  const first = rest.shift()!;
+  cards.push(toVoice(first));
+  const gaps = rest.slice(0, 8).map((t) => Math.abs(t.quote.length - first.quote.length));
+  if (gaps.length) cards.push(toVoice(rest.splice(gaps.indexOf(Math.min(...gaps)), 1)[0]));
+}
+---
+
+<Layout title="Student reviews | CodeKaro" description="What students wrote about Codekaro and Ashish Shukla on LinkedIn, X and Trustpilot, in their own words.">
+  <div class="wrap">
+    <h1>What our students say</h1>
+    <p class="lead x">What people wrote on LinkedIn, X and Trustpilot after learning with Codekaro, in their own words.</p>
+    <div class="block">
+      <div class="wall">
+        {cards.map((v, i) => <VoiceCard v={v} order={i + 1} />)}
+      </div>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  h1 { padding-top:24px; text-wrap:balance; }
+  .lead { padding:8px 0 20px; font:var(--t-lead); text-wrap:pretty; }
+  /* StudentWall जैसी ही grid, पर यहाँ हर row के दोनों cards एक ऊँचाई के हैं और नाम नीचे एक सीध में */
+  .wall { display:grid; gap:16px; padding:28px 0 36px; }
+  .wall :global(figcaption) { margin-top:auto; }
+  @media (min-width:720px) { .wall { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+</style>

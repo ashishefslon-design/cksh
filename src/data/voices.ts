@@ -1,6 +1,6 @@
 // home के "What our students say" के cards। मोबाइल पर इसी क्रम में: hike वाले cards बाकी सबके बीच बिखरे हुए; laptop पर कौन किस column में है, वह StudentWall में लिखा है
 // quote = LinkedIn post के शब्द, जैसे लिखे गए थे वैसे ही (url = वह post); text = हमारे शब्दों में। move = [पिछली company, नई company]; पिछली company पता न हो तो पिछला role
-export type Voice = { name: string; role: string; photo: string; hike?: string; move?: [string, string]; text?: string; quote?: string; url?: string };
+export type Voice = { name: string; role: string; photo?: string; hike?: string; move?: [string, string]; text?: string; quote?: string; url?: string; platform?: 'LinkedIn' | 'X' | 'Trustpilot' };
 
 // TODO: Keval और Arpit की पिछली company पता चलने पर move में लिखें
 export const voices: Voice[] = [
