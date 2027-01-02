@@ -20,10 +20,13 @@ const columns = names.map((column) => column.map((name) => cards.find((c) => c.v
   <div class="wall">
     {columns.map((column) => <div class="col">{column.map((c) => <VoiceCard {...c} />)}</div>)}
   </div>
+  <p class="all"><a class="btn line" href="/reviews">Read all reviews <span aria-hidden="true">→</span></a></p>
 </section>
 
 <style>
-  .wall { display:grid; gap:16px; padding:28px 0 36px; }
+  .wall { display:grid; gap:16px; padding:28px 0 24px; }
+  .all { padding-bottom:36px; text-align:center; }
+  @media (max-width:479px) { .all .btn { width:100%; } }
   .col { display:contents; } /* मोबाइल पर सारे cards एक ही line में, अपने order से */
   /* दोनों column एक ही ऊँचाई पर खत्म हों: छोटे column की बची जगह सिर्फ़ arrow वाले cards में जाती है (VoiceCard का .moved) */
   @media (min-width:720px) {
