@@ -1,6 +1,6 @@
 /* Blueprint design: बीच में एक पतला column, पूरी screen की आड़ी लाइनें, sections के बीच तिरछी धारियाँ।
    column के दोनों तरफ़ ऊपर से नीचे तक एक-एक खड़ी लाइन (body::before)। जानबूझकर नहीं है: खड़ी लाइनों से जुड़े खाने, चौकोर बटन।
-   रंग light और dark, दोनों यहीं हैं; site dark में खुलती है, background एकदम काला (#000)। theme components/Theme.astro सँभालता है, बटन navbar और footer में हैं */
+   रंग light और dark, दोनों यहीं हैं; site dark में खुलती है, background एकदम काला (#000)। theme components/Theme.astro सँभालता है, बटन navbar में है */
 :root {
   --sans:"Satoshi", "Geist Variable", system-ui, sans-serif;
   --mono:"Geist Mono Variable", ui-monospace, monospace;
