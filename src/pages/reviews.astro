@@ -1,29 +1,8 @@
 ---
-// सारे testimonials, home के "What our students say" वाले ही cards और grid में
-// testimonials.json ashishshukla.dev/reviews से आया है, जैसा था वैसा ही; photos public/images/testimonials में हैं
+// सारे testimonials, home के "What our students say" वाले ही cards में: पहले 20, फिर नीचे पहुँचने पर हर बार 20 और
 import Layout from '../components/Layout.astro';
 import VoiceCard from '../components/VoiceCard.astro';
-import testimonials from '../data/testimonials.json';
-import type { Voice } from '../data/voices';
-
-type Testimonial = { name: string; quote: string; source: string; photo?: string; role?: string };
-
-// role पता न हो तो लिखते हैं कि बात कहाँ लिखी गई थी। Trustpilot के review पर लिंक नहीं, ashishshukla.dev की तरह
-const toVoice = ({ name, quote, source, photo, role }: Testimonial): Voice => {
-  const handle = source.match(/^https:\/\/x\.com\/(\w+)\//)?.[1];
-  const platform = handle ? 'X' : source.includes('trustpilot.com') ? 'Trustpilot' : 'LinkedIn';
-  return { name, quote, photo, role: role ?? (handle ? `@${handle}` : platform === 'Trustpilot' ? 'Review on Trustpilot' : 'Post on LinkedIn'), platform, url: platform === 'Trustpilot' ? undefined : source };
-};
-
-// एक row के दोनों cards बराबर ऊँचे हैं। छोटे card में खाली जगह कम रहे, इसलिए हर card का साथी अगले 8 में से वह है जिसकी लंबाई सबसे पास है; बाकी क्रम json वाला ही
-const rest = [...(testimonials as Testimonial[])];
-const cards: Voice[] = [];
-while (rest.length) {
-  const first = rest.shift()!;
-  cards.push(toVoice(first));
-  const gaps = rest.slice(0, 8).map((t) => Math.abs(t.quote.length - first.quote.length));
-  if (gaps.length) cards.push(toVoice(rest.splice(gaps.indexOf(Math.min(...gaps)), 1)[0]));
-}
+import { batches } from '../data/reviews';
 ---
 
 <Layout title="Student reviews | CodeKaro" description="What students wrote about Codekaro and Ashish Shukla on LinkedIn, X and Trustpilot, in their own words.">
@@ -31,12 +10,70 @@ while (rest.length) {
     <h1>What our students say</h1>
     <p class="lead x">What people wrote on LinkedIn, X and Trustpilot after learning with Codekaro, in their own words.</p>
     <div class="block">
-      <div class="wall">
-        {cards.map((v, i) => <VoiceCard v={v} order={i + 1} />)}
+      <div class="wall" data-pages={batches.length}>
+        {batches[0].map((c) => <VoiceCard {...c} />)}
+      </div>
+      <div class="more">
+        <p role="status"></p>
+        <button class="btn line" type="button" hidden>Could not load more. Try again</button>
       </div>
     </div>
   </div>
+  {/* अगले cards आने तक उनकी जगह दिखता है */}
+  <template id="bone">
+    <div class="bone" aria-hidden="true">
+      <i></i><i></i><i class="short"></i>
+      <div><i class="face"></i><span><i class="name"></i><i class="role"></i></span></div>
+    </div>
+  </template>
 </Layout>
+
+<script>
+  const wall = document.querySelector<HTMLElement>('.wall')!;
+  const more = document.querySelector<HTMLElement>('.more')!;
+  const status = more.querySelector('p')!;
+  const retry = more.querySelector('button')!;
+  const bone = document.querySelector<HTMLTemplateElement>('#bone')!;
+  const pages = Number(wall.dataset.pages);
+  const wait = 700; // skeleton कम से कम इतनी देर, ताकि तेज़ internet पर वह बस झपके नहीं
+  let next = 2;
+  let loading = false;
+
+  const load = async () => {
+    if (loading || next > pages) return;
+    loading = true;
+    retry.hidden = true;
+    status.textContent = 'Loading more reviews';
+    const bones = Array.from({ length: 4 }, () => bone.content.firstElementChild!.cloneNode(true) as HTMLElement);
+    wall.append(...bones);
+    try {
+      const [html] = await Promise.all([
+        fetch(`/reviews/${next}/`).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.text(); }),
+        new Promise((done) => setTimeout(done, wait)),
+      ]);
+      const batch = document.createElement('template');
+      batch.innerHTML = html;
+      for (const card of batch.content.children) card.classList.add('new');
+      bones.forEach((b) => b.remove());
+      wall.append(batch.content);
+      next += 1;
+    } catch {
+      bones.forEach((b) => b.remove());
+      retry.hidden = false;
+    }
+    status.textContent = '';
+    loading = false;
+    if (next > pages) { end.disconnect(); more.remove(); return; }
+    // load होते समय ही कोई नीचे पहुँच गया हो, तो फिर से देखो
+    end.unobserve(more);
+    end.observe(more);
+  };
+
+  // गड़बड़ी के बाद अपने आप नहीं, "Try again" दबाने पर ही
+  const end = new IntersectionObserver(([e]) => { if (e.isIntersecting && retry.hidden) load(); });
+  addEventListener('scroll', () => end.observe(more), { once: true, passive: true });
+  retry.addEventListener('click', load);
+</script>
 
 <style>
   h1 { padding-top:24px; text-wrap:balance; }
@@ -44,5 +81,22 @@ while (rest.length) {
   /* StudentWall जैसी ही grid, पर यहाँ हर row के दोनों cards एक ऊँचाई के हैं और नाम नीचे एक सीध में */
   .wall { display:grid; gap:16px; padding:28px 0 36px; }
   .wall :global(figcaption) { margin-top:auto; }
-  @media (min-width:720px) { .wall { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  .wall :global(.new) { animation:show .35s ease-out; }
+  .more { text-align:center; }
+  .more p { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } /* सिर्फ़ screen reader के लिए */
+  .more .btn { margin-bottom:36px; }
+  .more .btn[hidden] { display:none; } /* .btn का display hidden को दबा देता है */
+
+  .bone { order:9999; padding:20px; border:1px solid var(--line); }
+  .bone i { display:block; height:14px; margin-bottom:12px; border-radius:4px; background:var(--line); animation:pulse 1.2s ease-in-out infinite alternate; }
+  .bone .short { width:60%; margin-bottom:26px; }
+  .bone div { display:flex; align-items:center; gap:12px; }
+  .bone span { flex:1; }
+  .bone .face { flex:none; width:44px; height:44px; margin:0; border-radius:50%; }
+  .bone .name { width:120px; height:12px; margin-bottom:8px; }
+  .bone .role { width:180px; max-width:100%; height:10px; margin:0; }
+  @keyframes pulse { to { opacity:.4; } }
+  @keyframes show { from { opacity:0; } }
+  @media (prefers-reduced-motion:reduce) { .bone i, .wall :global(.new) { animation:none; } }
+  @media (min-width:720px) { .wall { grid-template-columns:repeat(2, minmax(0, 1fr)); } .bone { padding:24px; } }
 </style>

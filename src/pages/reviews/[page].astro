@@ -1,0 +1,11 @@
+---
+// /reviews के अगले 20 cards, सिर्फ़ HTML का टुकड़ा; scroll करने पर reviews.astro इसे मँगाता है
+import VoiceCard from '../../components/VoiceCard.astro';
+import { batches } from '../../data/reviews';
+
+export const partial = true;
+export const getStaticPaths = () => batches.slice(1).map((cards, i) => ({ params: { page: String(i + 2) }, props: { cards } }));
+const { cards } = Astro.props;
+---
+
+{cards.map((c) => <VoiceCard {...c} />)}
